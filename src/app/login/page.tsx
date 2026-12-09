@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { resendConfirmationAction, signInAction, signUpAction } from "@/app/auth/actions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { accountsServiceUp } from "@/lib/supabase/health";
 
 export const metadata: Metadata = { title: "Entrar ou criar conta", robots: { index: false, follow: false } };
 type Props = { searchParams: Promise<{ mode?: string; error?: string; message?: string; next?: string }> };
@@ -27,6 +28,7 @@ export default async function LoginPage({ searchParams }: Props) {
   const fromLesson = Boolean(params.next?.startsWith("/aula/"));
   let signedIn = false;
   let sessionLookupFailed = false;
+  const serviceDown = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) && !(await accountsServiceUp());
   if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     try {
       const supabase = await createSupabaseServerClient();
@@ -42,7 +44,8 @@ export default async function LoginPage({ searchParams }: Props) {
   return <main className="inner-page"><div className="wrap inner-wrap"><div className="auth-panel"><span className="auth-flower">✳</span><p className="section-kicker">APRENDER NO SEU RITMO</p><h1>{signedIn ? <>Bem-vindo<br/>de volta.</> : isSignUp ? <>Crie sua conta<br/>grátis.</> : <>Entre para<br/>continuar.</>}</h1>
     {signedIn ? <><p>Sua sessão está ativa. Acesse os perfis de aprendizagem da sua família.</p>{params.error && <p className="form-message form-error" role="alert">{errorMessages[params.error] || "Ocorreu um erro. Tente novamente."}</p>}<Link className="button button-primary" href="/progresso">Abrir meus perfis ↗</Link><form action={async () => { "use server"; const { signOutAction } = await import("@/app/auth/actions"); await signOutAction(); }}><button className="button button-quiet auth-signout">Sair da conta</button></form></> : <>
       <p>{isSignUp ? (fromLesson ? "Falta só um passo para praticar: crie sua conta gratuita e seu progresso, XP e ofensiva ficam salvos em qualquer dispositivo." : "Leva menos de 1 minuto. Seu progresso, XP e ofensiva ficam salvos em qualquer dispositivo — e você pode ter até três perfis na família.") : (fromLesson ? "Entre para praticar esta aula e salvar seu progresso." : "Entre para continuar de onde parou, com seu progresso sincronizado.")}</p>
-      {sessionLookupFailed && <p className="form-message form-error" role="alert">Não foi possível verificar sua sessão. O serviço de contas pode estar temporariamente indisponível.</p>}
+      {serviceDown && <p className="form-message form-error" role="alert">As contas estão em manutenção agora e o cadastro volta em breve. Enquanto isso, você pode fazer as aulas normalmente — o progresso fica salvo neste aparelho.</p>}
+      {sessionLookupFailed && !serviceDown && <p className="form-message form-error" role="alert">Não foi possível verificar sua sessão. O serviço de contas pode estar temporariamente indisponível.</p>}
       {params.error && <p className="form-message form-error" role="alert">{errorMessages[params.error] || "Ocorreu um erro. Tente novamente."}</p>}
       {params.message === "check-email" && <p className="form-message form-success" role="status">Conta criada! Confira sua caixa de entrada (e o spam) e clique no link de confirmação{fromLesson ? " — você volta direto para a aula" : ""}.</p>}
       {params.message === "resent" && <p className="form-message form-success" role="status">Enviamos um novo e-mail de confirmação. Pode levar alguns minutos; confira também o spam.</p>}

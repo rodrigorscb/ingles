@@ -13,11 +13,11 @@ import { b2Modules } from "@/lib/next-b2-lessons";
 import { c1PublishedModules } from "@/lib/course";
 import type { CourseLessonLevel } from "@/lib/published-lessons";
 
-type Props = { lesson: Lesson; index: number; level: CourseLessonLevel; sequence: Lesson[]; initialCompleted: boolean; profileId?: string; requireAccount?: boolean };
+type Props = { lesson: Lesson; index: number; level: CourseLessonLevel; sequence: Lesson[]; initialCompleted: boolean; profileId?: string; requireAccount?: boolean; accountsDown?: boolean };
 type SaveState = "idle" | "saving" | "saved" | "error";
 type ServerSave = { gainedXp?: number; streakUp?: boolean; newBadges?: string[]; stats?: { xp: number; streak: number; best: number; completed: number } };
 
-export function LessonFlow({ lesson, index, level, sequence, initialCompleted, profileId, requireAccount = false }: Props) {
+export function LessonFlow({ lesson, index, level, sequence, initialCompleted, profileId, requireAccount = false, accountsDown = false }: Props) {
   const lessonPath = `/aula/${lesson.slug}`;
   const signupHref = `/login?mode=signup&next=${encodeURIComponent(lessonPath)}`;
   const signinHref = `/login?mode=signin&next=${encodeURIComponent(lessonPath)}`;
@@ -126,7 +126,7 @@ export function LessonFlow({ lesson, index, level, sequence, initialCompleted, p
           <ul className="account-gate-perks"><li>✓ Progresso salvo no celular e no computador</li><li>🔥 Ofensiva diária, XP e conquistas</li><li>↗ Continue sempre de onde parou</li></ul>
           <div className="account-gate-actions"><Link className="button button-primary" href={signupHref}>Criar conta grátis <span aria-hidden="true">↗</span></Link><Link className="button button-quiet" href={signinHref}>Já tenho conta</Link></div>
           <small>Leva menos de 1 minuto: nome, e-mail e senha. Sem cartão.</small>
-        </div> : <><p className="practice-intro">Complete as atividades abaixo — pode haver escolha, áudio, ordenar, completar, falar e escrever.</p><div className="practice-questions">{practice.map((question, questionIndex) => <LessonExerciseItem key={questionIndex} exercise={question} index={questionIndex} resolved={results[questionIndex]} onResolve={handleResolve} />)}</div>{total > 0 && resolvedCount === total && <p className="practice-score" role="status">Você completou todas as {total} atividades. Excelente — agora é só concluir.</p>}</>}</section>
+        </div> : <>{accountsDown && <p className="accounts-down-note" role="status">As contas estão em manutenção no momento. Você pode praticar normalmente — o progresso desta aula fica salvo neste aparelho.</p>}<p className="practice-intro">Complete as atividades abaixo — pode haver escolha, áudio, ordenar, completar, falar e escrever.</p><div className="practice-questions">{practice.map((question, questionIndex) => <LessonExerciseItem key={questionIndex} exercise={question} index={questionIndex} resolved={results[questionIndex]} onResolve={handleResolve} />)}</div>{total > 0 && resolvedCount === total && <p className="practice-score" role="status">Você completou todas as {total} atividades. Excelente — agora é só concluir.</p>}</>}</section>
 
       <section className="lesson-takeaway"><small>Guarde esta estrutura</small><p>{lesson.takeaway}</p><SpeechButton text={lesson.takeaway} label="Ouvir o resumo" /></section>
 

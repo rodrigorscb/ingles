@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ensureLearnerProfiles } from "@/lib/learner-profile";
 import { statsFromCompletions } from "@/lib/gamification";
+import { accountsServiceUp } from "@/lib/supabase/health";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,10 @@ export async function GET() {
     const supabase = await createSupabaseServerClient();
     const { data: auth } = await supabase.auth.getClaims();
     const userId = auth?.claims?.sub;
-    if (!userId) return NextResponse.json({ accountsEnabled: true, signedIn: false }, { headers });
+    if (!userId) {
+      const up = await accountsServiceUp();
+      return NextResponse.json({ accountsEnabled: true, signedIn: false, ...(up ? {} : { unavailable: true }) }, { headers });
+    }
 
     const profiles = await ensureLearnerProfiles(supabase, userId);
     const profile = profiles[0];

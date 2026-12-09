@@ -31,9 +31,16 @@ export function augmentPractice(lesson: Lesson): LessonExercise[] {
 
   // Ordenar palavras — montar uma frase curta da aula.
   if (!has("order")) {
-    const candidate = phrases
-      .map((p) => ({ en: clean(p.english), pt: p.portuguese }))
-      .find((p) => !p.en.includes("____") && /^[A-Za-z]/.test(p.en) && wordCount(stripPunct(p.en)) >= 3 && wordCount(stripPunct(p.en)) <= 7);
+    // Só frases de uma oração (sem ponto/exclamação/interrogação no meio), para a montagem fazer sentido.
+    const singleSentence = (s: string) => !/[.!?]\s+\S/.test(s.trim());
+    const pool = [
+      ...phrases.map((p) => ({ en: clean(p.english), pt: p.portuguese })),
+      ...(lesson.grammar?.examples ?? []).map((e) => ({ en: clean(e.english), pt: e.portuguese })),
+    ];
+    const valid = pool.filter((p) => !p.en.includes("____") && !p.en.includes("→") && !/[—–\/():;]/.test(p.en) && singleSentence(p.en) && /^[A-Za-z]/.test(p.en));
+    const sized = (min: number, max: number) => valid.find((p) => { const n = wordCount(stripPunct(p.en)); return n >= min && n <= max; });
+    // Prefere frases de 4–7 palavras; nos níveis mais altos aceita até 10 (mais desafio).
+    const candidate = sized(4, 7) ?? sized(3, 7) ?? sized(8, 10);
     if (candidate) {
       const sentence = stripPunct(candidate.en);
       extra.push({

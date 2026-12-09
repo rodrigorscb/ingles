@@ -14,7 +14,9 @@ function seo(simulation: Simulation) {
   const label = examSearchLabel(simulation);
   const { number, theme } = simulationParts(simulation);
   const heading = `Simulado ${label} ${number}: ${theme}`;
-  const title = `Simulado ${label} Grátis ${number}: ${theme}`;
+  const fullTitle = `Simulado ${label} Grátis ${number}: ${theme}`;
+  // Acima de ~65 caracteres o Google corta: mantém exame + número (únicos) e o tema fica no H1 e na descrição.
+  const title = fullTitle.length <= 65 ? fullTitle : `Simulado ${label} Grátis ${number}`;
   const full = `Simulado de ${label} grátis e online, prova ${number}: ${theme.toLowerCase()}. ${simulation.questions.length} questões no formato oficial, tempo sugerido de ${formatDuration(simulation.duration)} e correção comentada.`;
   const description = full.length > 160 ? `${full.slice(0, 157).replace(/\s+\S*$/, "")}…` : full;
   return { label, number, theme, heading, title, description };

@@ -12,7 +12,9 @@ export function generateStaticParams() { return articles.map(({ slug }) => ({ sl
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = articles.find((item) => item.slug === slug);
-  return article ? { title: article.title.length > 38 ? { absolute: article.title } : article.title, description: article.excerpt, alternates: { canonical: `/blog/${article.slug}` }, keywords: article.keywords, openGraph: { type: "article", title: article.title, description: article.excerpt, url: `/blog/${article.slug}` } } : { title: "Artigo não encontrado", robots: { index: false, follow: false } };
+  // A descrição completa aparece na página; no Google, acima de ~160 caracteres ela é cortada.
+  const description = article && article.excerpt.length > 160 ? `${article.excerpt.slice(0, 157).replace(/\s+\S*$/, "")}…` : article?.excerpt;
+  return article ? { title: article.title.length > 38 ? { absolute: article.title } : article.title, description, alternates: { canonical: `/blog/${article.slug}` }, keywords: article.keywords, openGraph: { type: "article", title: article.title, description: article.excerpt, url: `/blog/${article.slug}` } } : { title: "Artigo não encontrado", robots: { index: false, follow: false } };
 }
 
 export default async function ArticlePage({ params }: Props) {

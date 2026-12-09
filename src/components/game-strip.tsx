@@ -31,7 +31,7 @@ export function GameStrip() {
   }, []);
 
   // Sem conta: convite para criar (o progresso só é salvo com conta).
-  if (summary && summary.accountsEnabled && !summary.signedIn) {
+  if (summary && summary.accountsEnabled && !summary.signedIn && !summary.unavailable) {
     return (
       <section className="game-strip game-strip-cta" aria-label="Crie sua conta gratuita">
         <span className="game-flame" aria-hidden="true">🔥</span>
