@@ -411,3 +411,6 @@
 
 /* Aviso quando o serviço de contas está fora do ar */
 .accounts-down-note{margin:0 0 14px;padding:12px 14px;border:1px solid rgba(49,94,234,.22);border-radius:12px;background:#f3f6ff;color:#2b3f6b;font-size:14px;line-height:1.55}
+
+/* Painéis que recebem foco ao trocar de etapa (simulado, diagnóstico): sem contorno de foco visual */
+.simulation-shell:focus,.diagnostic-panel:focus{outline:none}

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { scrollToPanel } from "@/lib/scroll-to-panel";
 import { isAnswerCorrect, type Simulation, type SimulationQuestion } from "@/lib/simulation-types";
 
 type Answer = number | string | null;
@@ -39,6 +40,17 @@ export function SimulationRunner({ simulation }: { simulation: Simulation }) {
   const answeredCount = answers.filter(isAnswered).length;
   const unanswered = total - answeredCount;
   const isSubmitted = submitted || (started && timerEnabled && secondsLeft <= 0);
+  const phase = isSubmitted ? "results" : started ? "exam" : "start";
+  const shellRef = useRef<HTMLElement | null>(null);
+  const previousPhase = useRef(phase);
+
+  // A cada troca de etapa (começar, finalizar, tempo esgotado, refazer) leva o aluno ao topo do bloco:
+  // primeira questão, início da correção ou painel inicial.
+  useEffect(() => {
+    if (previousPhase.current === phase) return;
+    previousPhase.current = phase;
+    scrollToPanel(shellRef.current);
+  }, [phase]);
 
   useEffect(() => {
     if (!started || submitted || !timerEnabled || secondsLeft <= 0) return;
@@ -55,10 +67,9 @@ export function SimulationRunner({ simulation }: { simulation: Simulation }) {
     setSubmitted(false);
     setStarted(false);
     setSecondsLeft(simulation.duration * 60);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  if (isSubmitted) return <section className="simulation-shell simulation-results" aria-live="polite">
+  if (isSubmitted) return <section ref={shellRef} className="simulation-shell simulation-results" aria-live="polite">
     <div className="simulation-score-line"><span className="simulation-score">{score}<small> / {total}</small></span><span className="simulation-percent">{percentage}%<small> de acerto</small></span></div>
     <h2>{percentage >= 80 ? "Ótimo desempenho. Continue refinando." : percentage >= 60 ? "Uma base promissora. Revise os pontos abaixo." : "Use o feedback para escolher seu próximo treino."}</h2>
     <p className="simulation-caveat">{simulation.scoringNote}</p>
@@ -76,14 +87,14 @@ export function SimulationRunner({ simulation }: { simulation: Simulation }) {
     <div className="simulation-result-actions"><button className="button button-primary" onClick={reset}>Tentar novamente</button><Link className="button button-quiet" href="/simulados">Escolher outro simulado</Link></div>
   </section>;
 
-  if (!started) return <section className="simulation-shell simulation-start-panel">
+  if (!started) return <section ref={shellRef} className="simulation-shell simulation-start-panel">
     <h2>Como você quer praticar?</h2>
     <p>{simulation.durationNote}</p>
     <label className="simulation-timer-choice"><input type="checkbox" checked={timerEnabled} onChange={(event) => setTimerEnabled(event.target.checked)}/><span><b>Usar cronômetro</b><small>{simulation.duration} minutos, seguindo a recomendação para esta prova.</small></span></label>
     <button className="button button-primary" onClick={() => { setSecondsLeft(simulation.duration * 60); setStarted(true); }}>Começar simulado</button>
   </section>;
 
-  return <form className="simulation-shell" onSubmit={(event) => {
+  return <form ref={(node) => { shellRef.current = node; }} className="simulation-shell" onSubmit={(event) => {
     event.preventDefault();
     if (unanswered > 0 && !window.confirm(`Ainda faltam ${unanswered} ${unanswered === 1 ? "questão" : "questões"}. Deseja finalizar mesmo assim?`)) return;
     setSubmitted(true);
