@@ -414,3 +414,12 @@
 
 /* Painéis que recebem foco ao trocar de etapa (simulado, diagnóstico): sem contorno de foco visual */
 .simulation-shell:focus,.diagnostic-panel:focus{outline:none}
+
+/* Página de contato */
+.contact-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 8px}.contact-topics article{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff}.contact-topics h3{margin:0 0 6px;font-size:16px}.contact-topics p{margin:0 0 10px;color:#55647a;font-size:14px;line-height:1.6}
+@media(max-width:680px){.contact-topics{grid-template-columns:1fr}}
+.simulation-shell>.simulation-start-panel{margin-top:0}.simulation-start-hint{margin:12px 0 0;color:#65728a;font-size:12px}
+
+/* Convite para salvar progresso (aulas sem conta) */
+.account-save-note{margin:0 0 14px;padding:12px 14px;border:1px solid rgba(244,196,48,.55);border-radius:12px;background:#fff9e6;color:#5e532a;font-size:14px;line-height:1.55}.account-save-note p{margin:0}.account-save-note a,.celebrate-save a{color:#244bd0;font-weight:700;text-decoration:underline;text-underline-offset:3px}.celebrate-save{margin:14px 0 0;color:#55647a;font-size:13px;line-height:1.5}
+.article-byline{margin:-4px 0 18px;color:#66758a;font-size:13px}.article-byline a{color:#244bd0;font-weight:600}

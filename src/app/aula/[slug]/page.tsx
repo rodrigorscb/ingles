@@ -82,5 +82,5 @@ export default async function LessonPage({ params, searchParams }: Props) {
     isPartOf: { "@type": "Course", "@id": absoluteUrl(`/curso#${entry.level.toLowerCase()}`), name: `Curso de inglês ${entry.level} grátis` },
     provider: organizationRef,
   };
-  return <main className="inner-page lesson-page"><JsonLd data={[resource, breadcrumbs([["Início", "/"], ["Curso de inglês", "/curso"], [`Aulas ${entry.level}`, "/curso"], [entry.lesson.title, `/aula/${entry.lesson.slug}`]])]} /><div className="wrap inner-wrap"><LessonFlow lesson={entry.lesson} index={entry.index} level={entry.level} sequence={entry.sequence} initialCompleted={initialCompleted} profileId={profileId} requireAccount={accountsEnabled && !signedIn && !accountsDown} accountsDown={accountsDown} /></div></main>;
+  return <main className="inner-page lesson-page"><JsonLd data={[resource, breadcrumbs([["Início", "/"], ["Curso de inglês", "/curso"], [`Aulas ${entry.level}`, "/curso"], [entry.lesson.title, `/aula/${entry.lesson.slug}`]])]} /><div className="wrap inner-wrap"><LessonFlow lesson={entry.lesson} index={entry.index} level={entry.level} sequence={entry.sequence} initialCompleted={initialCompleted} profileId={profileId} inviteAccount={accountsEnabled && !signedIn && !accountsDown} accountsDown={accountsDown} /></div></main>;
 }

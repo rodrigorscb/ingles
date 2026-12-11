@@ -17,6 +17,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: new URL("/parceiros", siteUrl).toString(), changeFrequency: "monthly", priority: 0.6 },
     { url: new URL("/faq", siteUrl).toString(), changeFrequency: "monthly", priority: 0.6 },
     { url: new URL("/sobre", siteUrl).toString(), changeFrequency: "monthly", priority: 0.6 },
+    { url: new URL("/contato", siteUrl).toString(), changeFrequency: "yearly", priority: 0.4 },
+    { url: new URL("/privacidade", siteUrl).toString(), changeFrequency: "yearly", priority: 0.3 },
+    { url: new URL("/termos", siteUrl).toString(), changeFrequency: "yearly", priority: 0.3 },
     ...articles.map((article) => ({
       url: new URL(`/blog/${article.slug}`, siteUrl).toString(),
       changeFrequency: "monthly" as const,

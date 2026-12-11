@@ -43,12 +43,14 @@ export function SimulationRunner({ simulation }: { simulation: Simulation }) {
   const phase = isSubmitted ? "results" : started ? "exam" : "start";
   const shellRef = useRef<HTMLElement | null>(null);
   const previousPhase = useRef(phase);
+  const skipNextScroll = useRef(false);
 
   // A cada troca de etapa (começar, finalizar, tempo esgotado, refazer) leva o aluno ao topo do bloco:
   // primeira questão, início da correção ou painel inicial.
   useEffect(() => {
     if (previousPhase.current === phase) return;
     previousPhase.current = phase;
+    if (skipNextScroll.current) { skipNextScroll.current = false; return; }
     scrollToPanel(shellRef.current);
   }, [phase]);
 
@@ -59,6 +61,8 @@ export function SimulationRunner({ simulation }: { simulation: Simulation }) {
   }, [secondsLeft, started, submitted, timerEnabled]);
 
   function setAnswer(index: number, value: Answer) {
+    // Quem começa respondendo direto entra no simulado sem cronômetro, sem pular a tela.
+    if (!started) { skipNextScroll.current = true; setTimerEnabled(false); setStarted(true); }
     setAnswers((current) => current.map((answer, answerIndex) => (answerIndex === index ? value : answer)));
   }
 
@@ -87,19 +91,19 @@ export function SimulationRunner({ simulation }: { simulation: Simulation }) {
     <div className="simulation-result-actions"><button className="button button-primary" onClick={reset}>Tentar novamente</button><Link className="button button-quiet" href="/simulados">Escolher outro simulado</Link></div>
   </section>;
 
-  if (!started) return <section ref={shellRef} className="simulation-shell simulation-start-panel">
-    <h2>Como você quer praticar?</h2>
-    <p>{simulation.durationNote}</p>
-    <label className="simulation-timer-choice"><input type="checkbox" checked={timerEnabled} onChange={(event) => setTimerEnabled(event.target.checked)}/><span><b>Usar cronômetro</b><small>{simulation.duration} minutos, seguindo a recomendação para esta prova.</small></span></label>
-    <button className="button button-primary" onClick={() => { setSecondsLeft(simulation.duration * 60); setStarted(true); }}>Começar simulado</button>
-  </section>;
-
   return <form ref={(node) => { shellRef.current = node; }} className="simulation-shell" onSubmit={(event) => {
     event.preventDefault();
     if (unanswered > 0 && !window.confirm(`Ainda faltam ${unanswered} ${unanswered === 1 ? "questão" : "questões"}. Deseja finalizar mesmo assim?`)) return;
     setSubmitted(true);
   }}>
-    <div className="simulation-progress"><span>{timerEnabled ? "Tempo de prova" : "Sem cronômetro"} · {answeredCount} / {total} respondidas</span>{timerEnabled && <span className={secondsLeft <= 300 ? "simulation-clock is-low" : "simulation-clock"} role="timer" aria-live="off">{clock(secondsLeft)}</span>}</div>
+    {!started && <section className="simulation-start-panel">
+      <h2>Como você quer praticar?</h2>
+      <p>{simulation.durationNote}</p>
+      <label className="simulation-timer-choice"><input type="checkbox" checked={timerEnabled} onChange={(event) => setTimerEnabled(event.target.checked)}/><span><b>Usar cronômetro</b><small>{simulation.duration} minutos, seguindo a recomendação para esta prova.</small></span></label>
+      <button type="button" className="button button-primary" onClick={() => { setSecondsLeft(simulation.duration * 60); setStarted(true); }}>Começar simulado</button>
+      <p className="simulation-start-hint">As {total} questões estão logo abaixo. Se preferir, comece a responder direto — sem cronômetro.</p>
+    </section>}
+    {started && <div className="simulation-progress"><span>{timerEnabled ? "Tempo de prova" : "Sem cronômetro"} · {answeredCount} / {total} respondidas</span>{timerEnabled && <span className={secondsLeft <= 300 ? "simulation-clock is-low" : "simulation-clock"} role="timer" aria-live="off">{clock(secondsLeft)}</span>}</div>}
     {simulation.questions.map((question, index) => {
       const previous = simulation.questions[index - 1];
       const startsPart = index === 0 || previous?.part !== question.part;

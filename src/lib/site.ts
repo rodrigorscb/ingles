@@ -31,6 +31,8 @@ export const siteTitleBrand = "Curso de Inglês Grátis";
 export const siteDescription =
   "Curso de inglês grátis e online, do básico ao avançado (A1 a C2): aulas com áudio, exercícios com correção, teste de nível e simulados de ENEM, TOEFL, IELTS, TOEIC e Cambridge.";
 
+export const contactEmail = "xmitadas@gmail.com";
+
 export const absoluteUrl = (path: string) => new URL(path, siteUrl).toString();
 
 export const organizationId = absoluteUrl("/#organization");

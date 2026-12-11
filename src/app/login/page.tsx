@@ -43,7 +43,7 @@ export default async function LoginPage({ searchParams }: Props) {
 
   return <main className="inner-page"><div className="wrap inner-wrap"><div className="auth-panel"><span className="auth-flower">✳</span><p className="section-kicker">APRENDER NO SEU RITMO</p><h1>{signedIn ? <>Bem-vindo<br/>de volta.</> : isSignUp ? <>Crie sua conta<br/>grátis.</> : <>Entre para<br/>continuar.</>}</h1>
     {signedIn ? <><p>Sua sessão está ativa. Acesse os perfis de aprendizagem da sua família.</p>{params.error && <p className="form-message form-error" role="alert">{errorMessages[params.error] || "Ocorreu um erro. Tente novamente."}</p>}<Link className="button button-primary" href="/progresso">Abrir meus perfis ↗</Link><form action={async () => { "use server"; const { signOutAction } = await import("@/app/auth/actions"); await signOutAction(); }}><button className="button button-quiet auth-signout">Sair da conta</button></form></> : <>
-      <p>{isSignUp ? (fromLesson ? "Falta só um passo para praticar: crie sua conta gratuita e seu progresso, XP e ofensiva ficam salvos em qualquer dispositivo." : "Leva menos de 1 minuto. Seu progresso, XP e ofensiva ficam salvos em qualquer dispositivo — e você pode ter até três perfis na família.") : (fromLesson ? "Entre para praticar esta aula e salvar seu progresso." : "Entre para continuar de onde parou, com seu progresso sincronizado.")}</p>
+      <p>{isSignUp ? (fromLesson ? "Crie sua conta gratuita e seu progresso, XP e ofensiva ficam salvos em qualquer dispositivo — você volta direto para a aula." : "Leva menos de 1 minuto. Seu progresso, XP e ofensiva ficam salvos em qualquer dispositivo — e você pode ter até três perfis na família.") : (fromLesson ? "Entre para salvar seu progresso nesta aula." : "Entre para continuar de onde parou, com seu progresso sincronizado.")}</p>
       {serviceDown && <p className="form-message form-error" role="alert">As contas estão em manutenção agora e o cadastro volta em breve. Enquanto isso, você pode fazer as aulas normalmente — o progresso fica salvo neste aparelho.</p>}
       {sessionLookupFailed && !serviceDown && <p className="form-message form-error" role="alert">Não foi possível verificar sua sessão. O serviço de contas pode estar temporariamente indisponível.</p>}
       {params.error && <p className="form-message form-error" role="alert">{errorMessages[params.error] || "Ocorreu um erro. Tente novamente."}</p>}
@@ -62,8 +62,8 @@ export default async function LoginPage({ searchParams }: Props) {
         <button className="button button-primary" type="submit">{isSignUp ? "Criar conta gratuita" : "Entrar"} <span>↗</span></button>
       </form>
       <p className="auth-switch">{isSignUp ? "Já tem uma conta?" : "Ainda não tem conta?"} <Link href={`/login?mode=${isSignUp ? "signin" : "signup"}${params.next ? `&next=${encodeURIComponent(params.next)}` : ""}`}>{isSignUp ? "Entrar" : "Criar conta"}</Link></p>
-      <p className="auth-note">{isSignUp ? "Os termos e a política de privacidade ainda são rascunhos e precisam de revisão jurídica antes do lançamento público." : "Ao continuar, você será responsável pela conta. Os perfis de aprendizagem não precisam de e-mail próprio."}</p>
-      <p className="auth-note">Login com Google será configurado depois. Não informe dados pessoais de crianças no campo de nome do responsável.</p>
+      <p className="auth-note">{isSignUp ? <>Ao criar a conta, você concorda com os <Link href="/termos">Termos de uso</Link> e a <Link href="/privacidade">Política de privacidade</Link>.</> : "Ao continuar, você será responsável pela conta. Os perfis de aprendizagem não precisam de e-mail próprio."}</p>
+      <p className="auth-note">Não informe dados pessoais de crianças no campo de nome do responsável.</p>
     </>}
-    <Link className="text-link" href="/progresso">Ver painel de demonstração ↗</Link></div></div></main>;
+    <Link className="text-link" href="/curso">Ver todas as aulas ↗</Link></div></div></main>;
 }

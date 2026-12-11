@@ -1,5 +1,7 @@
 export type ArticleSection = { heading: string; paragraphs: string[]; examples?: string[]; bullets?: string[]; links?: { label: string; url: string }[] };
-export type Article = { slug: string; category: string; title: string; excerpt: string; time: string; icon: string; keywords?: string[]; body: string[]; sections?: ArticleSection[] };
+export type Article = { slug: string; category: string; title: string; excerpt: string; time: string; icon: string; keywords?: string[]; body: string[]; sections?: ArticleSection[]; updated?: string };
+
+import { articleExtensions, extendedOn } from "@/lib/article-extensions";
 
 const section = (heading: string, paragraphs: string[], examples?: string[], bullets?: string[], links?: { label: string; url: string }[]): ArticleSection => ({ heading, paragraphs, ...(examples ? { examples } : {}), ...(bullets ? { bullets } : {}), ...(links ? { links } : {}) });
 const article = (slug: string, category: string, title: string, excerpt: string, icon: string, keywords: string[], intro: string, sections: ArticleSection[], time = "6 min"): Article => ({ slug, category, title, excerpt, time, icon, keywords, body: [intro], sections });
@@ -759,5 +761,18 @@ const existingArticleSlugs = new Set(articleDrafts.map((item) => item.slug));
 const duplicateCertificateSlugs = certificateGuides.filter((item) => existingArticleSlugs.has(item.slug));
 if (duplicateCertificateSlugs.length) throw new Error(`Duplicate article slug: ${duplicateCertificateSlugs.map((item) => item.slug).join(", ")}`);
 
-export const articles: Article[] = [...articleDrafts, ...certificateGuides];
+const countWords = (article: Article) => [...article.body, ...(article.sections ?? []).flatMap((item) => [item.heading, ...item.paragraphs, ...(item.examples ?? []), ...(item.bullets ?? [])])].join(" ").split(/\s+/).length;
+
+// Junta as seções extras antes de "Perguntas frequentes" (ou da seção final de continuidade).
+function extend(article: Article): Article {
+  const extra = articleExtensions[article.slug];
+  if (!extra) return article;
+  const sections = [...(article.sections ?? [])];
+  const at = sections.findIndex((item) => /^(Perguntas frequentes|Continue praticando|O curso prepara)/.test(item.heading));
+  sections.splice(at >= 0 ? at : sections.length, 0, ...extra);
+  const merged = { ...article, sections, updated: extendedOn };
+  return { ...merged, time: `${Math.max(Number.parseInt(article.time, 10) || 0, Math.round(countWords(merged) / 200))} min` };
+}
+
+export const articles: Article[] = [...articleDrafts, ...certificateGuides].map(extend);
 
