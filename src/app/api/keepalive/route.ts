@@ -16,18 +16,27 @@ export async function GET(request: Request) {
 
   const started = Date.now();
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
-  const ping = async (path: string) => {
+  const ping = async (path: string, init: RequestInit = {}) => {
     try {
-      const response = await fetch(`${url}${path}`, { headers, cache: "no-store", signal: AbortSignal.timeout(8000) });
+      const response = await fetch(`${url}${path}`, {
+        ...init,
+        headers: { ...headers, ...(init.headers ?? {}) },
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
       return response.status;
     } catch {
       return 0;
     }
   };
 
-  // A consulta passa pelo PostgREST até o Postgres (mesmo negada pelo RLS, conta como atividade).
-  const [database, auth] = await Promise.all([ping("/rest/v1/learner_profiles?select=id&limit=1"), ping("/auth/v1/health")]);
-  const ok = database > 0 && database < 500 && auth === 200;
+  // Uma consulta negada (401) não conta como atividade para o Supabase. A função
+  // public.keepalive() grava uma linha de heartbeat: é uma escrita real no Postgres.
+  const [database, auth] = await Promise.all([
+    ping("/rest/v1/rpc/keepalive", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }),
+    ping("/auth/v1/health"),
+  ]);
+  const ok = database === 200 && auth === 200;
   if (!ok) console.error("[keepalive] Supabase did not respond as expected:", { database, auth });
 
   return NextResponse.json({ ok, database, auth, ms: Date.now() - started }, { headers: { "Cache-Control": "no-store" } });
